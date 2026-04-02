@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kaso</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:#f4efe6;
+  color:#1c1c1c;
+  font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  min-height:100vh;
+}
+
+/* HEADER */
+.hdr{
+position:sticky;top:0;z-index:50;
+background:#f4efe6;
+border-bottom:1px solid rgba(0,0,0,0.1);
+padding:16px 18px 12px;
+display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-size:22px;font-weight:700;letter-spacing:-0.5px;color:#1c1c1c}
+.logo em{color:#bf6a30;font-style:normal}
+.hdr-date{font-size:11px;color:#888;font-variant-numeric:tabular-nums}
+
+/* TABS */
+.tabs{
+display:flex;
+background:#ece7dc;
+border-bottom:1px solid rgba(0,0,0,0.09);
+overflow-x:auto;
+-webkit-overflow-scrolling:touch;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+flex:1;min-width:68px;
+padding:12px 4px;
+font-size:10px;font-weight:600;
+text-transform:uppercase;letter-spacing:0.5px;
+color:#999;background:none;border:none;
+border-bottom:2px solid transparent;
+cursor:pointer;white-space:nowrap;
+-webkit-appearance:none;
+transition:color 0.15s;
+}
+.tab.on{color:#bf6a30;border-bottom-color:#bf6a30}
+
+/* VIEWS */
+.view{display:none;padding-bottom:30px}
+.view.on{display:block}
+
+/* BALANCE CARD */
+.bal-card{
+margin:14px;
+background:#1c1c1c;color:#f4efe6;
+border-radius:16px;padding:20px;
+position:relative;overflow:hidden;
+}
+.bal-card::before{
+content:’’;position:absolute;
+width:180px;height:180px;
+background:#bf6a30;opacity:0.12;
+border-radius:50%;
+top:-60px;right:-60px;
+pointer-events:none;
+}
+.bal-tag{font-size:10px;text-transform:uppercase;letter-spacing:1px;opacity:0.5;margin-bottom:5px}
+.bal-num{font-size:42px;font-weight:700;letter-spacing:-1.5px;line-height:1}
+.bal-num.red{color:#f4a0a0}
+.bal-row{display:flex;gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(244,239,230,0.12)}
+.bal-sub-tag{font-size:9px;text-transform:uppercase;letter-spacing:0.7px;opacity:0.45;margin-bottom:3px}
+.bal-sub-num{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.clr-in{color:#82d4a8}
+.clr-out{color:#f4a0a0}
+
+/* SECTION LABEL */
+.sec{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:#aaa;padding:14px 16px 6px}
+
+/* TX LIST */
+.txwrap{padding:0 14px}
+.tx-day{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:#bbb;padding:8px 0 4px}
+.tx{
+display:flex;align-items:center;gap:10px;
+background:#fff;border-radius:12px;
+padding:11px 13px;margin-bottom:6px;
+box-shadow:0 1px 3px rgba(0,0,0,0.06);
+}
+.tx-ic{
+width:38px;height:38px;border-radius:10px;
+display:flex;align-items:center;justify-content:center;
+font-size:18px;flex-shrink:0;
+}
+.tx-mid{flex:1;min-width:0}
+.tx-desc{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-cat{font-size:10px;color:#aaa;margin-top:2px}
+.tx-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.tx-amt{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.tx-amt.in{color:#2a7a4f}
+.tx-amt.out{color:#a02828}
+.tx-del{
+width:20px;height:20px;border-radius:50%;
+border:none;background:#f0ece4;color:#bbb;
+font-size:13px;line-height:1;
+display:flex;align-items:center;justify-content:center;
+cursor:pointer;-webkit-appearance:none;
+}
+.empty{text-align:center;padding:44px 16px;color:#bbb}
+.empty .eic{font-size:38px;margin-bottom:10px}
+.empty p{font-size:11px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* SUMMARY PERIOD NAV */
+.per-row{
+display:flex;align-items:center;
+padding:10px 14px;gap:8px;
+}
+.per-btn{
+padding:7px 14px;border-radius:20px;
+border:1px solid rgba(0,0,0,0.12);
+background:#fff;color:#888;
+font-size:11px;font-weight:500;
+cursor:pointer;-webkit-appearance:none;flex-shrink:0;
+}
+.per-lbl{flex:1;text-align:center;font-size:11px;color:#888;font-weight:500}
+
+/* SUMMARY CARDS */
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px 6px}
+.sum-c{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.sum-c.wide{grid-column:1/-1}
+.sum-c-lbl{font-size:9px;text-transform:uppercase;letter-spacing:0.7px;color:#bbb;margin-bottom:5px}
+.sum-c-num{font-size:22px;font-weight:700;letter-spacing:-0.5px;font-variant-numeric:tabular-nums}
+.sum-c-num.pos{color:#2a7a4f}
+.sum-c-num.neg{color:#a02828}
+.sum-c-num.neu{color:#1c1c1c}
+
+/* CAT BARS */
+.cbwrap{padding:0 14px 14px}
+.cb{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.cb-lbl{font-size:12px;min-width:100px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-track{flex:1;height:7px;background:#ece7dc;border-radius:4px;overflow:hidden}
+.cb-fill{height:100%;border-radius:4px}
+.cb-amt{font-size:11px;color:#aaa;min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ADD FORM */
+.fwrap{padding:0 14px}
+.fsec{margin-top:16px}
+.flbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:#aaa;margin-bottom:7px;display:block}
+.type-row{display:flex;gap:8px}
+.tbtn{
+flex:1;padding:13px;border-radius:11px;
+border:1.5px solid rgba(0,0,0,0.1);
+background:#fff;color:#aaa;
+font-size:14px;font-weight:500;
+cursor:pointer;-webkit-appearance:none;
+}
+.tbtn.ai{background:#d8f0e4;border-color:#2a7a4f;color:#2a7a4f}
+.tbtn.ao{background:#f8dada;border-color:#a02828;color:#a02828}
+.finp{
+width:100%;padding:13px 14px;border-radius:11px;
+border:1.5px solid rgba(0,0,0,0.1);
+background:#fff;font-size:15px;color:#1c1c1c;
+-webkit-appearance:none;outline:none;
+font-family:inherit;
+}
+.finp:focus{border-color:#bf6a30}
+.amtinp{font-size:26px;font-weight:700;text-align:center;letter-spacing:-0.5px}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cchip{
+padding:10px 4px 9px;border-radius:11px;
+border:1.5px solid rgba(0,0,0,0.1);
+background:#fff;text-align:center;
+cursor:pointer;-webkit-appearance:none;
+font-size:11px;color:#aaa;line-height:1.3;
+}
+.cchip .ci{font-size:20px;display:block;margin-bottom:4px}
+.cchip.sel{border-color:#bf6a30;background:#f5e0ce;color:#bf6a30;font-weight:600}
+.addcat-row{display:flex;gap:7px;margin-top:7px}
+.addcat-row .finp{flex:1;font-size:14px}
+.addcat-btn{
+padding:13px 12px;border-radius:11px;
+border:1.5px dashed rgba(0,0,0,0.15);background:#fff;
+font-size:10px;font-weight:600;color:#aaa;
+cursor:pointer;white-space:nowrap;-webkit-appearance:none;
+}
+.subbtn{
+width:100%;margin-top:20px;padding:16px;
+background:#bf6a30;color:#fff;border:none;border-radius:12px;
+font-size:16px;font-weight:700;cursor:pointer;-webkit-appearance:none;
+letter-spacing:0.1px;font-family:inherit;
+}
+.subbtn:active{opacity:0.82}
+
+/* TOAST */
+.toast{
+position:fixed;bottom:24px;left:50%;
+transform:translateX(-50%) translateY(8px);
+background:#1c1c1c;color:#f4efe6;
+border-radius:20px;padding:10px 20px;
+font-size:12px;font-weight:500;
+opacity:0;pointer-events:none;z-index:999;
+transition:opacity 0.2s,transform 0.2s;
+white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">ka<em>so</em></div>
+  <div class="hdr-date" id="hDate"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="goTab('log')">Log</button>
+  <button class="tab" onclick="goTab('week')">Weekly</button>
+  <button class="tab" onclick="goTab('month')">Monthly</button>
+  <button class="tab" onclick="goTab('year')">Annual</button>
+  <button class="tab" onclick="goTab('add')">+ Add</button>
+</div>
+
+<!-- LOG -->
+
+<div class="view on" id="v-log">
+  <div class="bal-card">
+    <div class="bal-tag">Net Balance</div>
+    <div class="bal-num" id="bNet">PHP 0.00</div>
+    <div class="bal-row">
+      <div>
+        <div class="bal-sub-tag">Total In</div>
+        <div class="bal-sub-num clr-in" id="bIn">PHP 0.00</div>
+      </div>
+      <div>
+        <div class="bal-sub-tag">Total Out</div>
+        <div class="bal-sub-num clr-out" id="bOut">PHP 0.00</div>
+      </div>
+    </div>
+  </div>
+  <div class="sec">Transactions</div>
+  <div class="txwrap" id="txList"></div>
+</div>
+
+<!-- WEEKLY -->
+
+<div class="view" id="v-week">
+  <div class="per-row">
+    <button class="per-btn" onclick="wkShift(-1)">&#8249; Prev</button>
+    <div class="per-lbl" id="wkLbl"></div>
+    <button class="per-btn" onclick="wkShift(1)">Next &#8250;</button>
+  </div>
+  <div class="sum-grid" id="wkGrid"></div>
+  <div class="sec">By Category</div>
+  <div class="cbwrap" id="wkCats"></div>
+</div>
+
+<!-- MONTHLY -->
+
+<div class="view" id="v-month">
+  <div class="per-row">
+    <button class="per-btn" onclick="moShift(-1)">&#8249; Prev</button>
+    <div class="per-lbl" id="moLbl"></div>
+    <button class="per-btn" onclick="moShift(1)">Next &#8250;</button>
+  </div>
+  <div class="sum-grid" id="moGrid"></div>
+  <div class="sec">By Category</div>
+  <div class="cbwrap" id="moCats"></div>
+</div>
+
+<!-- ANNUAL -->
+
+<div class="view" id="v-year">
+  <div class="per-row">
+    <button class="per-btn" onclick="yrShift(-1)">&#8249; Prev</button>
+    <div class="per-lbl" id="yrLbl"></div>
+    <button class="per-btn" onclick="yrShift(1)">Next &#8250;</button>
+  </div>
+  <div class="sum-grid" id="yrGrid"></div>
+  <div class="sec">Month by Month</div>
+  <div class="cbwrap" id="yrMos"></div>
+  <div class="sec">By Category</div>
+  <div class="cbwrap" id="yrCats"></div>
+</div>
+
+<!-- ADD -->
+
+<div class="view" id="v-add">
+  <div class="fwrap">
+    <div class="fsec">
+      <label class="flbl">Type</label>
+      <div class="type-row">
+        <button class="tbtn ai" id="btnIn" onclick="setType('in')">&#8593; Inflow</button>
+        <button class="tbtn" id="btnOut" onclick="setType('out')">&#8595; Outflow</button>
+      </div>
+    </div>
+    <div class="fsec">
+      <label class="flbl">Amount (PHP)</label>
+      <input type="number" inputmode="decimal" class="finp amtinp" id="iAmt" placeholder="0.00">
+    </div>
+    <div class="fsec">
+      <label class="flbl">Description</label>
+      <input type="text" class="finp" id="iDesc" placeholder="e.g. Allowance, Lunch, Grab...">
+    </div>
+    <div class="fsec">
+      <label class="flbl">Category</label>
+      <div class="cat-grid" id="catGrid"></div>
+      <div class="addcat-row">
+        <input type="text" class="finp" id="iNewCat" placeholder="Custom category...">
+        <button class="addcat-btn" onclick="doAddCat()">+ Add</button>
+      </div>
+    </div>
+    <div class="fsec">
+      <label class="flbl">Date</label>
+      <input type="date" class="finp" id="iDate">
+    </div>
+    <button class="subbtn" onclick="doAddTx()">Record Entry</button>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STORAGE ──
+var KEY = 'kaso3';
+var D = null;
+try { D = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+if (!D || !D.txs) {
+  D = {
+    txs: [],
+    cats: [
+      {id:'allowance', n:'Allowance', e:'💸', c:'#c97830'},
+      {id:'indexfund',  n:'Index Fund',e:'📈', c:'#2a7a4f'},
+      {id:'food',       n:'Food',      e:'🍱', c:'#a02828'},
+      {id:'transport',  n:'Transport', e:'🚌', c:'#2860a8'},
+      {id:'school',     n:'School',    e:'📚', c:'#6840a8'},
+      {id:'savings',    n:'Savings',   e:'🏦', c:'#2a7a4f'},
+      {id:'health',     n:'Health',    e:'💊', c:'#a06020'},
+      {id:'leisure',    n:'Leisure',   e:'🎮', c:'#a02860'},
+      {id:'other',      n:'Other',     e:'📋', c:'#606060'}
+    ]
+  };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} }
+
+// ── STATE ──
+var fType = 'in';
+var selCat = null;
+var wkOff = 0, moOff = 0, yrOff = 0;
+
+// ── HELPERS ──
+function p2(n){ return n < 10 ? '0'+n : ''+n; }
+function ds(d){ return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+function money(n){
+  var a = Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return 'PHP '+a;
+}
+function signed(n){ return (n>=0?'+':'-')+money(n); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function cat(id){
+  for(var i=0;i<D.cats.length;i++) if(D.cats[i].id===id) return D.cats[i];
+  return {n:'Other',e:'?',c:'#888'};
+}
+function sumOf(txs){
+  var inn=0,out=0;
+  for(var i=0;i<txs.length;i++){
+    if(txs[i].t==='in') inn+=txs[i].a; else out+=txs[i].a;
+  }
+  return {inn:inn,out:out,net:inn-out};
+}
+
+// ── INIT ──
+(function(){
+  var now = new Date();
+  document.getElementById('hDate').textContent = now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  var di = document.getElementById('iDate');
+  di.value = ds(now); di.max = ds(now);
+  buildCatGrid();
+  renderLog();
+  renderWeek();
+  renderMonth();
+  renderYear();
+})();
+
+// ── TABS ──
+function goTab(t){
+  var names=['log','week','month','year','add'];
+  var btns=document.querySelectorAll('.tab');
+  var views=document.querySelectorAll('.view');
+  for(var i=0;i<names.length;i++){
+    btns[i].classList.toggle('on', names[i]===t);
+    views[i].classList.toggle('on', names[i]===t);
+  }
+}
+
+// ── LOG ──
+function renderLog(){
+  var txs = D.txs.slice().sort(function(a,b){ return a.d<b.d?1:-1; });
+  var s = sumOf(txs);
+  document.getElementById('bIn').textContent  = money(s.inn);
+  document.getElementById('bOut').textContent = money(s.out);
+  var nb = document.getElementById('bNet');
+  nb.textContent = money(s.net);
+  nb.className = 'bal-num'+(s.net<0?' red':'');
+
+  var el = document.getElementById('txList');
+  if(!txs.length){
+    el.innerHTML='<div class="empty"><div class="eic">📒</div><p>No entries yet</p><p style="margin-top:5px;font-size:10px">Tap + Add above</p></div>';
+    return;
+  }
+  var grp={}, ord=[];
+  for(var i=0;i<txs.length;i++){
+    if(!grp[txs[i].d]){ grp[txs[i].d]=[]; ord.push(txs[i].d); }
+    grp[txs[i].d].push(txs[i]);
+  }
+  var h='';
+  for(var g=0;g<ord.length;g++){
+    var dk=ord[g], pp=dk.split('-');
+    var dd=new Date(+pp[0],+pp[1]-1,+pp[2]);
+    h+='<div class="tx-day">'+dd.toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric',year:'numeric'})+'</div>';
+    for(var ti=0;ti<grp[dk].length;ti++) h+=txHTML(grp[dk][ti]);
+  }
+  el.innerHTML=h;
+}
+
+function txHTML(t){
+  var c=cat(t.c), sign=t.t==='in'?'+':'-';
+  return '<div class="tx">'+
+    '<div class="tx-ic" style="background:'+c.c+'18">'+c.e+'</div>'+
+    '<div class="tx-mid">'+
+      '<div class="tx-desc">'+esc(t.desc)+'</div>'+
+      '<div class="tx-cat">'+esc(c.n)+'</div>'+
+    '</div>'+
+    '<div class="tx-r">'+
+      '<div class="tx-amt '+t.t+'">'+sign+money(t.a)+'</div>'+
+      '<button class="tx-del" onclick="delTx(\''+t.id+'\')">&#215;</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function delTx(id){
+  D.txs = D.txs.filter(function(t){ return t.id!==id; });
+  save(); renderLog(); renderWeek(); renderMonth(); renderYear();
+  toast('Entry removed');
+}
+
+// ── SUMMARY RENDERERS ──
+function renderCards(gid, s){
+  document.getElementById(gid).innerHTML=
+    '<div class="sum-c"><div class="sum-c-lbl">Total In</div><div class="sum-c-num pos">'+money(s.inn)+'</div></div>'+
+    '<div class="sum-c"><div class="sum-c-lbl">Total Out</div><div class="sum-c-num neg">'+money(s.out)+'</div></div>'+
+    '<div class="sum-c wide"><div class="sum-c-lbl">Net</div><div class="sum-c-num '+(s.net>=0?'pos':'neg')+'">'+signed(s.net)+'</div></div>';
+}
+
+function renderBars(eid, txs){
+  var by={};
+  for(var i=0;i<txs.length;i++){ by[txs[i].c]=(by[txs[i].c]||0)+txs[i].a; }
+  var keys=Object.keys(by).sort(function(a,b){ return by[b]-by[a]; });
+  if(!keys.length){ document.getElementById(eid).innerHTML='<div style="font-size:11px;color:#bbb;padding:4px 0">No data for this period.</div>'; return; }
+  var mx=by[keys[0]];
+  var h='';
+  for(var ki=0;ki<keys.length;ki++){
+    var c=cat(keys[ki]), pct=mx?(by[keys[ki]]/mx*100):0;
+    h+='<div class="cb">'+
+      '<div class="cb-lbl">'+c.e+' '+esc(c.n)+'</div>'+
+      '<div class="cb-track"><div class="cb-fill" style="width:'+pct.toFixed(0)+'%;background:'+c.c+'"></div></div>'+
+      '<div class="cb-amt">'+money(by[keys[ki]])+'</div>'+
+    '</div>';
+  }
+  document.getElementById(eid).innerHTML=h;
+}
+
+// ── WEEKLY ──
+function wkBounds(off){
+  var n=new Date(), dow=n.getDay();
+  var mon=new Date(n); mon.setDate(n.getDate()-((dow+6)%7)+off*7);
+  var sun=new Date(mon); sun.setDate(mon.getDate()+6);
+  return {s:ds(mon),e:ds(sun),mon:mon,sun:sun};
+}
+function renderWeek(){
+  var b=wkBounds(wkOff);
+  var ms=new Date(b.s+'T12:00:00'), me=new Date(b.e+'T12:00:00');
+  document.getElementById('wkLbl').textContent=
+    ms.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' - '+
+    me.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  var txs=D.txs.filter(function(t){ return t.d>=b.s&&t.d<=b.e; });
+  renderCards('wkGrid',sumOf(txs));
+  renderBars('wkCats',txs);
+}
+function wkShift(d){ wkOff+=d; renderWeek(); }
+
+// ── MONTHLY ──
+function moBounds(off){
+  var n=new Date(), y=n.getFullYear(), m=n.getMonth()+off;
+  var f=new Date(y,m,1), l=new Date(y,m+1,0);
+  return {s:ds(f),e:ds(l),lbl:f.toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+}
+function renderMonth(){
+  var b=moBounds(moOff);
+  document.getElementById('moLbl').textContent=b.lbl;
+  var txs=D.txs.filter(function(t){ return t.d>=b.s&&t.d<=b.e; });
+  renderCards('moGrid',sumOf(txs));
+  renderBars('moCats',txs);
+}
+function moShift(d){ moOff+=d; renderMonth(); }
+
+// ── ANNUAL ──
+function renderYear(){
+  var yr=new Date().getFullYear()+yrOff;
+  document.getElementById('yrLbl').textContent=yr;
+  var ys=yr+'-01-01', ye=yr+'-12-31';
+  var txs=D.txs.filter(function(t){ return t.d>=ys&&t.d<=ye; });
+  renderCards('yrGrid',sumOf(txs));
+  renderBars('yrCats',txs);
+
+  var mons=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var nets=[];
+  for(var mi=0;mi<12;mi++){
+    var ms2=yr+'-'+p2(mi+1)+'-01';
+    var me2=ds(new Date(yr,mi+1,0));
+    var mt=txs.filter(function(t){ return t.d>=ms2&&t.d<=me2; });
+    nets.push(sumOf(mt).net);
+  }
+  var mxAbs=1;
+  for(var ni=0;ni<nets.length;ni++) if(Math.abs(nets[ni])>mxAbs) mxAbs=Math.abs(nets[ni]);
+  var mh='';
+  for(var moi=0;moi<12;moi++){
+    var nv=nets[moi], pct2=(Math.abs(nv)/mxAbs*100).toFixed(0);
+    var col=nv>=0?'#2a7a4f':'#a02828';
+    mh+='<div class="cb">'+
+      '<div class="cb-lbl" style="min-width:30px;max-width:30px;font-size:11px;color:#aaa">'+mons[moi]+'</div>'+
+      '<div class="cb-track"><div class="cb-fill" style="width:'+pct2+'%;background:'+col+';opacity:0.75"></div></div>'+
+      '<div class="cb-amt" style="color:'+col+'">'+(nv===0?'—':signed(nv))+'</div>'+
+    '</div>';
+  }
+  document.getElementById('yrMos').innerHTML=mh;
+}
+function yrShift(d){ yrOff+=d; renderYear(); }
+
+// ── ADD FORM ──
+function setType(t){
+  fType=t;
+  document.getElementById('btnIn').className ='tbtn'+(t==='in'?' ai':'');
+  document.getElementById('btnOut').className='tbtn'+(t==='out'?' ao':'');
+}
+
+function buildCatGrid(){
+  var h='';
+  for(var i=0;i<D.cats.length;i++){
+    var c=D.cats[i];
+    h+='<button class="cchip'+(selCat===c.id?' sel':'')+'" onclick="pickCat(\''+c.id+'\')">'+
+      '<span class="ci">'+c.e+'</span>'+esc(c.n)+
+    '</button>';
+  }
+  document.getElementById('catGrid').innerHTML=h;
+}
+
+function pickCat(id){ selCat=id; buildCatGrid(); }
+
+function doAddCat(){
+  var inp=document.getElementById('iNewCat'), v=inp.value.trim();
+  if(!v) return;
+  var emojis=['🏷️','💡','🎯','🛒','💼','🎓','🏠','✈️','📦','⚡','🎵','🌿'];
+  var colors=['#c97830','#2a7a4f','#2860a8','#6840a8','#a06020','#a02860','#406060','#804040'];
+  var id=v.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-]/g,'')+'-'+Date.now();
+  D.cats.push({
+    id:id, n:v,
+    e:emojis[Math.floor(Math.random()*emojis.length)],
+    c:colors[Math.floor(Math.random()*colors.length)]
+  });
+  save(); inp.value=''; selCat=id; buildCatGrid();
+  toast('Category added: '+v);
+}
+
+function doAddTx(){
+  var amt=parseFloat(document.getElementById('iAmt').value);
+  var desc=document.getElementById('iDesc').value.trim();
+  var date=document.getElementById('iDate').value;
+  if(!amt||amt<=0){ toast('Enter a valid amount'); return; }
+  if(!desc){ toast('Enter a description'); return; }
+  if(!selCat){ toast('Select a category'); return; }
+  if(!date){ toast('Select a date'); return; }
+  D.txs.push({
+    id:'t'+Date.now()+Math.random().toString(36).slice(2),
+    t:fType, a:amt, desc:desc, c:selCat, d:date
+  });
+  save();
+  document.getElementById('iAmt').value='';
+  document.getElementById('iDesc').value='';
+  selCat=null; buildCatGrid();
+  renderLog(); renderWeek(); renderMonth(); renderYear();
+  toast('Entry recorded!');
+  goTab('log');
+}
+
+// ── TOAST ──
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(function(){ el.classList.remove('show'); },2200);
+}
+</script>
+
+</body>
+</html>
